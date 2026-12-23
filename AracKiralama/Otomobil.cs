@@ -1,4 +1,6 @@
-﻿namespace AracKiralama
+﻿
+
+namespace AracKiralama
 {
     public class Otomobil : Arac
     {

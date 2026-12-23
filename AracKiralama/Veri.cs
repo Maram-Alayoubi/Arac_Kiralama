@@ -71,7 +71,7 @@ namespace AracKiralama
             }
         }
 
-        private static void DosyadanYukle()
+private static void DosyadanYukle()
         {
             try
             {
@@ -109,10 +109,19 @@ namespace AracKiralama
 
                     Kiralama kiralama = new Kiralama(arac, p[1], int.Parse(p[2]), SigortaBul(p[3]),
                         int.Parse(p[4]), toplam);
-                    if (bool.Parse(p[6]))
-                        kiralama.IadeEt(int.Parse(p[5]));
+
+                    bool iadeEdildi = bool.Parse(p[6]);
+                    int bitisKm = int.Parse(p[5]);
+                    if (iadeEdildi)
+                        kiralama.IadeEt(bitisKm);
 
                     Servis.Kiralamalar.Ekle(kiralama);
+                }
+
+                foreach (Kiralama k in Servis.Kiralamalar.Tumu)
+                {
+                    if (!k.IadeEdildi && k.Arac.Durum != AracDurumu.Bakimda)
+                        k.Arac.Durum = AracDurumu.Kirada;
                 }
             }
             catch (Exception ex)
@@ -122,12 +131,16 @@ namespace AracKiralama
             }
         }
 
+
+
         private static ISigortaPaketi SigortaBul(string ad)
         {
             if (ad == "Geniş Sigorta") return new GenisSigorta();
             if (ad == "Tam Koruma") return new TamKoruma();
             return new TemelSigorta();
         }
+
+
 
         private static void AraclariYukle()
         {

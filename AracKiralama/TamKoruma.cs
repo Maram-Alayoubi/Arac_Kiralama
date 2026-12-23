@@ -1,5 +1,4 @@
 ﻿
-
 namespace AracKiralama
 {
     public class TamKoruma : ISigortaPaketi

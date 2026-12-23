@@ -1,10 +1,15 @@
 ﻿using System;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace AracKiralama
 {
     public partial class KiralamaForm : Form
     {
+        private bool yenileniyor;
+
+        private Arac SeciliArac => cmbArac.SelectedItem as Arac;
+
         public KiralamaForm()
         {
             InitializeComponent();
@@ -17,42 +22,72 @@ namespace AracKiralama
             cmbSigorta.SelectedIndex = 0;
 
             cmbGun.TextChanged += (s, e) => UcretiGoster();
-            this.Activated += (s, e) => Yenile();
             Yenile();
+            AktifKiralamayiSec();
         }
 
         private void Yenile()
         {
-            object seciliArac = cmbArac.SelectedItem;
-            object seciliKiralama = lstKialamalar.SelectedItem;
+            Arac seciliArac = SeciliArac;
+            Kiralama seciliKiralama = lstKialamalar.SelectedItem as Kiralama;
+            yenileniyor = true;
 
-            var araclar = Veri.Araclar.Listele();
             cmbArac.DataSource = null;
-            cmbArac.DataSource = araclar;
-            if (seciliArac is Arac arac && araclar.Contains(arac))
-                cmbArac.SelectedItem = arac;
+            cmbArac.DataSource = Veri.Araclar.Listele();
+            if (seciliArac != null)
+                cmbArac.SelectedItem = seciliArac;
 
-            var kiralamalar = Veri.Servis.Kiralamalar.Listele();
             lstKialamalar.DataSource = null;
-            lstKialamalar.DataSource = kiralamalar;
-            if (seciliKiralama is Kiralama kiralama && kiralamalar.Contains(kiralama))
-                lstKialamalar.SelectedItem = kiralama;
+            lstKialamalar.DataSource = Veri.Servis.Kiralamalar.Listele();
+            if (seciliKiralama != null)
+                lstKialamalar.SelectedItem = seciliKiralama;
 
+            yenileniyor = false;
             UcretiGoster();
+            BakimButonunuGuncelle();
+        }
+
+        private void AktifKiralamayiSec()
+        {
+            Kiralama aktif = Veri.Servis.Kiralamalar.Tumu
+                .FirstOrDefault(k => k.Arac == SeciliArac && !k.IadeEdildi);
+
+            if (aktif != null)
+                lstKialamalar.SelectedItem = aktif;
+        }
+
+        private void BakimButonunuGuncelle()
+        {
+            btnBakim.Text = SeciliArac?.Durum == AracDurumu.Bakimda ? "Bakımdan Al" : "Bakıma Al";
         }
 
         private void UcretiGoster()
         {
-            if (cmbArac.SelectedItem is Arac arac &&
+            if (yenileniyor) return;
+
+            if (SeciliArac != null &&
                 cmbSigorta.SelectedItem is ISigortaPaketi sigorta &&
                 int.TryParse(cmbGun.Text, out int gun) && gun > 0)
-            {
-                decimal toplam = arac.KiralamaUcreti(gun) + sigorta.Ucret(gun);
-                lblToplamÜcret.Text = $"{toplam:N2} TL";
-            }
+                lblToplamÜcret.Text = $"{SeciliArac.KiralamaUcreti(gun) + sigorta.Ucret(gun):N2} TL";
             else
-            {
                 lblToplamÜcret.Text = "-";
+        }
+
+        private void IslemYap(Action islem, string basariMesaji)
+        {
+            try
+            {
+                islem();
+                Veri.Kaydet();
+                MessageBox.Show(basariMesaji);
+            }
+            catch (Exception ex) when (ex is AracMusaitDegilException || ex is ArgumentException)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            finally
+            {
+                Yenile();
             }
         }
 
@@ -64,25 +99,14 @@ namespace AracKiralama
                 return;
             }
 
-            try
+            IslemYap(() =>
             {
-                Veri.Servis.Kirala(cmbArac.SelectedItem as Arac, cmbMusteri.Text, gun,
+                Veri.Servis.Kirala(SeciliArac, cmbMusteri.Text, gun,
                     cmbSigorta.SelectedItem as ISigortaPaketi, km);
-                Veri.Kaydet();
-                MessageBox.Show("Araç kiralandı.");
-            }
-            catch (AracMusaitDegilException ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
-            catch (ArgumentException ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
-            finally
-            {
-                Yenile();
-            }
+                cmbKm.Text = "";
+            }, "Araç kiralandı.");
+
+            AktifKiralamayiSec();
         }
 
         private void btnIadeAl_Click(object sender, EventArgs e)
@@ -93,68 +117,34 @@ namespace AracKiralama
                 return;
             }
 
-            try
+            IslemYap(() =>
             {
                 Veri.Servis.IadeAl(lstKialamalar.SelectedItem as Kiralama, km);
-                Veri.Kaydet();
-                MessageBox.Show("Araç iade alındı.");
-            }
-            catch (ArgumentException ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
-            finally
-            {
-                Yenile();
-            }
+                cmbKm.Text = "";
+            }, "Araç iade alındı.");
         }
 
         private void btnBakim_Click(object sender, EventArgs e)
         {
-            try
+            IslemYap(() =>
             {
-                Arac arac = cmbArac.SelectedItem as Arac;
-
-                if (arac != null && arac.Durum == AracDurumu.Bakimda)
-                    Veri.Servis.BakimdanCikar(arac);
+                if (SeciliArac?.Durum == AracDurumu.Bakimda)
+                    Veri.Servis.BakimdanCikar(SeciliArac);
                 else
-                    Veri.Servis.BakimaAl(arac);
-
-                Veri.Kaydet();
-                MessageBox.Show("Bakım durumu güncellendi.");
-            }
-            catch (AracMusaitDegilException ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
-            catch (ArgumentException ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
-            finally
-            {
-                Yenile();
-            }
+                    Veri.Servis.BakimaAl(SeciliArac);
+            }, "Bakım durumu güncellendi.");
         }
 
         private void cmbArac_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (yenileniyor) return;
             UcretiGoster();
+            AktifKiralamayiSec();
+            BakimButonunuGuncelle();
         }
 
-        private void cmbGun_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            UcretiGoster();
-        }
+        private void cmbGun_SelectedIndexChanged(object sender, EventArgs e) => UcretiGoster();
 
-        private void cmbSigorta_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            UcretiGoster();
-        }
-
-        private void lblToplamÜcret_Click(object sender, EventArgs e) { }
-        private void cmbMusteri_SelectedIndexChanged(object sender, EventArgs e) { }
-        private void cmbKm_SelectedIndexChanged(object sender, EventArgs e) { }
-        private void lstKialamalar_SelectedIndexChanged(object sender, EventArgs e) { }
+        private void cmbSigorta_SelectedIndexChanged(object sender, EventArgs e) => UcretiGoster();
     }
 }

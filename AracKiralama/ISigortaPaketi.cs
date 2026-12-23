@@ -1,5 +1,4 @@
 ﻿
-
 namespace AracKiralama
 {
     public interface ISigortaPaketi

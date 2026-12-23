@@ -82,11 +82,11 @@
             this.btnBakim.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnBakim.Font = new System.Drawing.Font("Segoe UI", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnBakim.ForeColor = System.Drawing.SystemColors.ButtonFace;
-            this.btnBakim.Location = new System.Drawing.Point(253, 399);
+            this.btnBakim.Location = new System.Drawing.Point(273, 399);
             this.btnBakim.Name = "btnBakim";
-            this.btnBakim.Size = new System.Drawing.Size(90, 32);
+            this.btnBakim.Size = new System.Drawing.Size(103, 32);
             this.btnBakim.TabIndex = 15;
-            this.btnBakim.Text = "Bakımda";
+            this.btnBakim.Text = "Bakıma Al";
             this.btnBakim.UseVisualStyleBackColor = false;
             this.btnBakim.Click += new System.EventHandler(this.btnBakim_Click);
             // 
@@ -99,7 +99,6 @@
             this.cmbKm.Name = "cmbKm";
             this.cmbKm.Size = new System.Drawing.Size(225, 25);
             this.cmbKm.TabIndex = 14;
-            this.cmbKm.SelectedIndexChanged += new System.EventHandler(this.cmbKm_SelectedIndexChanged);
             // 
             // cmbSigorta
             // 
@@ -132,7 +131,6 @@
             this.cmbMusteri.Name = "cmbMusteri";
             this.cmbMusteri.Size = new System.Drawing.Size(225, 25);
             this.cmbMusteri.TabIndex = 11;
-            this.cmbMusteri.SelectedIndexChanged += new System.EventHandler(this.cmbMusteri_SelectedIndexChanged);
             // 
             // cmbArac
             // 
@@ -155,7 +153,6 @@
             this.lblToplamÜcret.Size = new System.Drawing.Size(21, 20);
             this.lblToplamÜcret.TabIndex = 9;
             this.lblToplamÜcret.Text = "...";
-            this.lblToplamÜcret.Click += new System.EventHandler(this.lblToplamÜcret_Click);
             // 
             // label6
             // 
@@ -219,9 +216,9 @@
             this.btnIadeAl.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnIadeAl.Font = new System.Drawing.Font("Segoe UI", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnIadeAl.ForeColor = System.Drawing.SystemColors.ButtonFace;
-            this.btnIadeAl.Location = new System.Drawing.Point(147, 399);
+            this.btnIadeAl.Location = new System.Drawing.Point(155, 399);
             this.btnIadeAl.Name = "btnIadeAl";
-            this.btnIadeAl.Size = new System.Drawing.Size(90, 32);
+            this.btnIadeAl.Size = new System.Drawing.Size(104, 32);
             this.btnIadeAl.TabIndex = 3;
             this.btnIadeAl.Text = "İade Al";
             this.btnIadeAl.UseVisualStyleBackColor = false;
@@ -236,7 +233,7 @@
             this.btnKirala.ForeColor = System.Drawing.SystemColors.ButtonFace;
             this.btnKirala.Location = new System.Drawing.Point(37, 399);
             this.btnKirala.Name = "btnKirala";
-            this.btnKirala.Size = new System.Drawing.Size(90, 32);
+            this.btnKirala.Size = new System.Drawing.Size(104, 32);
             this.btnKirala.TabIndex = 2;
             this.btnKirala.Text = "Kirala";
             this.btnKirala.UseVisualStyleBackColor = false;
@@ -283,7 +280,6 @@
             this.lstKialamalar.Name = "lstKialamalar";
             this.lstKialamalar.Size = new System.Drawing.Size(397, 407);
             this.lstKialamalar.TabIndex = 27;
-            this.lstKialamalar.SelectedIndexChanged += new System.EventHandler(this.lstKialamalar_SelectedIndexChanged);
             // 
             // panel3
             // 
