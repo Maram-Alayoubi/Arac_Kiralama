@@ -1,4 +1,7 @@
-﻿namespace AracKiralama
+﻿// Maram Alayoubi (modul 2)
+
+
+namespace AracKiralama
 {
     public class Kiralama
     {
@@ -10,13 +13,13 @@
         public KmBilgisi Km { get; private set; }
         public bool IadeEdildi { get; private set; }
 
-        public Kiralama(Arac arac, string musteri, int gun, ISigortaPaketi sigorta, int baslangicKm, decimal? toplamUcret = null)
+        public Kiralama(Arac arac, string musteri, int gun, ISigortaPaketi sigorta, int baslangicKm)
         {
             Arac = arac;
             Musteri = musteri;
             Gun = gun;
             Sigorta = sigorta;
-            ToplamUcret = toplamUcret ?? (arac.KiralamaUcreti(gun) + sigorta.Ucret(gun));
+            ToplamUcret = arac.KiralamaUcreti(gun) + sigorta.Ucret(gun);
             Km = new KmBilgisi(baslangicKm, baslangicKm);
         }
 

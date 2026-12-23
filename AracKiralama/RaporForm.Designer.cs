@@ -58,7 +58,6 @@
             this.txtArama.Name = "txtArama";
             this.txtArama.Size = new System.Drawing.Size(224, 24);
             this.txtArama.TabIndex = 0;
-            this.txtArama.TextChanged += new System.EventHandler(this.txtArama_TextChanged);
             // 
             // cmbTurFiltre
             // 

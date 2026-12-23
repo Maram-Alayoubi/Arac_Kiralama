@@ -1,12 +1,13 @@
-﻿using System;
+﻿// Maram Alayoubi (modul 2)
+
+
+using System;
 
 namespace AracKiralama
 {
     public class KiralamaServisi
     {
         public Depo<Kiralama> Kiralamalar { get; } = new Depo<Kiralama>();
-
-        public event Action<Kiralama> AracIadeEdildi;
 
         public Kiralama Kirala(Arac arac, string musteri, int gun, ISigortaPaketi sigorta, int baslangicKm)
         {
@@ -35,6 +36,7 @@ namespace AracKiralama
             return kiralama;
         }
 
+
         public void IadeAl(Kiralama kiralama, int bitisKm)
         {
             if (kiralama == null)
@@ -48,8 +50,6 @@ namespace AracKiralama
 
             kiralama.IadeEt(bitisKm);
             kiralama.Arac.Durum = AracDurumu.Musait;
-
-            AracIadeEdildi?.Invoke(kiralama);
         }
 
         public void BakimaAl(Arac arac)

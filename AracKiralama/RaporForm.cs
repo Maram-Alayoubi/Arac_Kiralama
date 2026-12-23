@@ -1,4 +1,5 @@
 ﻿// Yazan: Israa ALMATAR - Modül 3
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,10 +23,14 @@ namespace AracKiralama
             KontrolleriHazirla();
             VerileriYukle();
             SozluguDoldur();
-            OlaylaraAboneOl();
             ListeyiGuncelle(_araclar);
 
-            this.FormClosed += RaporForm_FormClosed;
+            this.Activated += (s, e) =>
+            {
+                VerileriYukle();
+                SozluguDoldur();
+                btnFiltrele_Click(null, EventArgs.Empty);
+            };
         }
 
         private void KontrolleriHazirla()
@@ -58,40 +63,6 @@ namespace AracKiralama
             {
                 _plakaSozlugu[Veri.PlakaSade(arac.Plaka)] = arac;
             }
-        }
-
-        private void OlaylaraAboneOl()
-        {
-            Veri.Servis.AracIadeEdildi -= IadeOlunca;
-            Veri.Servis.AracIadeEdildi += IadeOlunca;
-        }
-
-        private void OlayAboneliginiKaldir()
-        {
-            Veri.Servis.AracIadeEdildi -= IadeOlunca;
-        }
-
-        private void RaporForm_FormClosed(object sender, FormClosedEventArgs e)
-        {
-            OlayAboneliginiKaldir();
-        }
-
-
-        private void IadeOlunca(Kiralama kiralama)
-        {
-            if (InvokeRequired)
-            {
-                BeginInvoke(new Action<Kiralama>(IadeOlunca), kiralama);
-                return;
-            }
-
-            VerileriYukle();
-            SozluguDoldur();
-
-            rtbRapor.AppendText(
-                $"[OLAY] Araç iade edildi -> Plaka: {kiralama.Arac.Plaka} ({DateTime.Now:HH:mm:ss}){Environment.NewLine}");
-
-            btnFiltrele_Click(null, EventArgs.Empty);
         }
 
         private List<Arac> DelegateIleFiltrele(IEnumerable<Arac> kaynak, AracFiltreDelegate filtre)
@@ -191,10 +162,9 @@ namespace AracKiralama
                     Arac arac = _plakaSozlugu.TryGetValue(grup.Key, out Arac sozlukAraci)
                         ? sozlukAraci
                         : _kiralamalar.First(k => Veri.PlakaSade(k.Arac.Plaka) == grup.Key).Arac;
-                    
+
                     rtbRapor.AppendText(
                         $"- {arac.Plaka} ({arac.Marka} {arac.ModelYili}) ({enYuksek} kiralama){Environment.NewLine}");
-                
                 }
             }
             else
@@ -231,7 +201,6 @@ namespace AracKiralama
 
         private void txtArama_TextChanged(object sender, EventArgs e)
         {
-
         }
     }
 }

@@ -62,8 +62,7 @@ namespace AracKiralama
 
                 File.WriteAllLines(kiralamaDosyasi, Servis.Kiralamalar.Tumu.Select(k => string.Join(";",
                     k.Arac.Plaka, k.Musteri.Replace(";", " "), k.Gun, k.Sigorta.Ad,
-                    k.Km.BaslangicKm, k.Km.BitisKm, k.IadeEdildi,
-                    k.ToplamUcret.ToString(CultureInfo.InvariantCulture))));
+                    k.Km.BaslangicKm, k.Km.BitisKm, k.IadeEdildi)));
             }
             catch (Exception ex)
             {
@@ -71,7 +70,7 @@ namespace AracKiralama
             }
         }
 
-private static void DosyadanYukle()
+        private static void DosyadanYukle()
         {
             try
             {
@@ -103,25 +102,12 @@ private static void DosyadanYukle()
                     Arac arac = Araclar.Tumu.FirstOrDefault(a => a.Plaka == p[0]);
                     if (arac == null) continue;
 
-                    decimal? toplam = null;
-                    if (p.Length >= 8)
-                        toplam = decimal.Parse(p[7], CultureInfo.InvariantCulture);
-
                     Kiralama kiralama = new Kiralama(arac, p[1], int.Parse(p[2]), SigortaBul(p[3]),
-                        int.Parse(p[4]), toplam);
-
-                    bool iadeEdildi = bool.Parse(p[6]);
-                    int bitisKm = int.Parse(p[5]);
-                    if (iadeEdildi)
-                        kiralama.IadeEt(bitisKm);
+                        int.Parse(p[4]));
+                    if (bool.Parse(p[6]))
+                        kiralama.IadeEt(int.Parse(p[5]));
 
                     Servis.Kiralamalar.Ekle(kiralama);
-                }
-
-                foreach (Kiralama k in Servis.Kiralamalar.Tumu)
-                {
-                    if (!k.IadeEdildi && k.Arac.Durum != AracDurumu.Bakimda)
-                        k.Arac.Durum = AracDurumu.Kirada;
                 }
             }
             catch (Exception ex)
@@ -131,16 +117,12 @@ private static void DosyadanYukle()
             }
         }
 
-
-
         private static ISigortaPaketi SigortaBul(string ad)
         {
             if (ad == "Geniş Sigorta") return new GenisSigorta();
             if (ad == "Tam Koruma") return new TamKoruma();
             return new TemelSigorta();
         }
-
-
 
         private static void AraclariYukle()
         {
