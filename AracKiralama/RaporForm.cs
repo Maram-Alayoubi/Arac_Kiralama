@@ -76,12 +76,21 @@ namespace AracKiralama
             OlayAboneliginiKaldir();
         }
 
+
         private void IadeOlunca(Kiralama kiralama)
         {
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action<Kiralama>(IadeOlunca), kiralama);
+                return;
+            }
+
+            VerileriYukle();
+            SozluguDoldur();
+
             rtbRapor.AppendText(
                 $"[OLAY] Araç iade edildi -> Plaka: {kiralama.Arac.Plaka} ({DateTime.Now:HH:mm:ss}){Environment.NewLine}");
 
-            SozluguDoldur();
             btnFiltrele_Click(null, EventArgs.Empty);
         }
 
@@ -160,26 +169,32 @@ namespace AracKiralama
                 .GroupBy(a => a.Marka)
                 .Select(g => new { Marka = g.Key, Adet = g.Count() });
 
-            rtbRapor.AppendText("=== MARKAYA GÖRE ARAÇ SAYISI (GroupBy) ===" + Environment.NewLine);
+            rtbRapor.AppendText("--- MARKAYA GÖRE ARAÇ SAYISI ---" + Environment.NewLine);
             foreach (var grup in markaGruplari)
             {
                 rtbRapor.AppendText($"- {grup.Marka}: {grup.Adet} araç{Environment.NewLine}");
             }
 
-            rtbRapor.AppendText(Environment.NewLine + "=== EN ÇOK KİRALANAN ARAÇ (OrderByDescending + First) ===" + Environment.NewLine);
+            rtbRapor.AppendText(Environment.NewLine + "--- EN ÇOK KİRALANAN ARAÇ ---" + Environment.NewLine);
             if (_kiralamalar.Count > 0)
             {
                 var gruplar = _kiralamalar
-                    .GroupBy(k => k.Arac)
+                    .Where(k => k?.Arac != null)
+                    .GroupBy(k => Veri.PlakaSade(k.Arac.Plaka))
                     .OrderByDescending(g => g.Count())
                     .ToList();
+
                 int enYuksek = gruplar.First().Count();
 
                 foreach (var grup in gruplar.Where(g => g.Count() == enYuksek))
                 {
-                    Arac arac = grup.Key;
+                    Arac arac = _plakaSozlugu.TryGetValue(grup.Key, out Arac sozlukAraci)
+                        ? sozlukAraci
+                        : _kiralamalar.First(k => Veri.PlakaSade(k.Arac.Plaka) == grup.Key).Arac;
+                    
                     rtbRapor.AppendText(
                         $"- {arac.Plaka} ({arac.Marka} {arac.ModelYili}) ({enYuksek} kiralama){Environment.NewLine}");
+                
                 }
             }
             else
@@ -188,10 +203,10 @@ namespace AracKiralama
             }
 
             decimal toplamGelir = _kiralamalar.Sum(k => k.ToplamUcret);
-            rtbRapor.AppendText(Environment.NewLine + $"=== TOPLAM KİRA GELİRİ (Sum) ==={Environment.NewLine}- {toplamGelir:N2} TL{Environment.NewLine}");
+            rtbRapor.AppendText(Environment.NewLine + $"--- TOPLAM KİRA GELİRİ ---{Environment.NewLine}- {toplamGelir:N2} TL{Environment.NewLine}");
 
             var bakimdakiAraclar = _araclar.Where(a => a.Durum == AracDurumu.Bakimda).ToList();
-            rtbRapor.AppendText(Environment.NewLine + "=== BAKIMDAKİ ARAÇLAR (Where) ===" + Environment.NewLine);
+            rtbRapor.AppendText(Environment.NewLine + "--- BAKIMDAKİ ARAÇLAR ---" + Environment.NewLine);
             if (bakimdakiAraclar.Count == 0)
             {
                 rtbRapor.AppendText("- Şu an bakımda araç yok." + Environment.NewLine);
@@ -212,6 +227,11 @@ namespace AracKiralama
             {
                 lstAraclar.Items.Add(arac.ToString());
             }
+        }
+
+        private void txtArama_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

@@ -223,6 +223,7 @@
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(619, 628);
             this.panel1.TabIndex = 17;
+            this.panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.panel1_Paint);
             // 
             // btnSil
             // 
@@ -282,9 +283,9 @@
             this.label18.ForeColor = System.Drawing.SystemColors.ButtonFace;
             this.label18.Location = new System.Drawing.Point(51, 337);
             this.label18.Name = "label18";
-            this.label18.Size = new System.Drawing.Size(159, 25);
+            this.label18.Size = new System.Drawing.Size(108, 25);
             this.label18.TabIndex = 15;
-            this.label18.Text = "Kapı / Kapasite(kg)";
+            this.label18.Text = "Kapasite(kg)";
             // 
             // AracForm
             // 
