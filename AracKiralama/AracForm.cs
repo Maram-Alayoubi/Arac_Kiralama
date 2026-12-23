@@ -12,16 +12,16 @@ namespace AracKiralama
             InitializeComponent();
             Veri.OrnekKayitlariYukle();
 
-            cmbTur.Items.Clear();
+            cmbTur.Items.Clear();  //cmbBox (araç tipi) açılır listesindeki eski ögeleri siler.Böylece tekraralanmazlar
             cmbTur.Items.Add("Otomobil");
             cmbTur.Items.Add("Kamyonet");
-            cmbTur.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbTur.SelectedIndexChanged += (s, e) => txtEk.Enabled = cmbTur.Text == "Kamyonet";
-            cmbTur.SelectedIndex = 0;
-            txtEk.Enabled = false;
+            cmbTur.DropDownStyle = ComboBoxStyle.DropDownList;//yalnızce menüden seçim yapılmasına izin verir
+            cmbTur.SelectedIndexChanged += (s, e) => txtEk.Enabled = cmbTur.Text == "Kamyonet";//kamyonet seçilirse txtEk hanesinin açılmasına izin verir
+            cmbTur.SelectedIndex = 0;  //varsayılan olarak ilk elemanı(yani otomobili) seçer
+            txtEk.Enabled = false;  //txtEk hanesini varsayılan olarak kapatır, çünkü varsayılan olarak "otomobil"seçili
 
-            lstAraclar.SelectedIndexChanged += (s, e) => SeciliAraciGoster();
-            ListeyiYenile();
+            lstAraclar.SelectedIndexChanged += (s, e) => SeciliAraciGoster(); //bir araca tıkladığında SeciliAraciGoster() metodu çağrılır 
+            ListeyiYenile();  //alttaki ListeyiYenile() metodunu çağırır , arayüz açılır açılmaz araçların çıkması için
         }
 
         private void ListeyiYenile()
@@ -146,6 +146,11 @@ namespace AracKiralama
             Veri.Araclar.Sil(secili);
             Veri.Kaydet();
             ListeyiYenile();
+        }
+
+        private void panel1_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }
